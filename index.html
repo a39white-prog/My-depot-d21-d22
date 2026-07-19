@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f56600">
+  <meta name="description" content="Track weekly D21 Lumber and D22 Building Materials sales, plan variance, and three-week moving averages.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>My Depot D21/22</title>
+</head>
+<body>
+  <header class="app-header">
+    <button id="backButton" class="icon-button hidden" type="button" aria-label="Back to departments">←</button>
+    <div>
+      <p class="eyebrow">Weekly sales tracker</p>
+      <h1 id="pageTitle">My Depot D21/22</h1>
+    </div>
+    <button id="installButton" class="header-button" type="button">Install</button>
+  </header>
+
+  <main>
+    <section id="homeView" class="view">
+      <div class="hero-card">
+        <p class="hero-kicker">D21 + D22 PERFORMANCE</p>
+        <h2>Know the trend, not just the number.</h2>
+        <p>Enter each week’s sales and plan. The app keeps the history, plots both departments, and calculates the three-week moving averages automatically.</p>
+        <p class="privacy-note">Your records stay in this browser on this device. Use Backup regularly.</p>
+      </div>
+
+      <div class="department-grid">
+        <button class="department-card" data-department="d21" type="button">
+          <span class="department-number">D21</span>
+          <span class="department-name">Lumber</span>
+          <span id="d21HomeSummary" class="department-summary">No weeks entered</span>
+          <span class="open-label">Open department →</span>
+        </button>
+
+        <button class="department-card" data-department="d22" type="button">
+          <span class="department-number">D22</span>
+          <span class="department-name">Building Materials</span>
+          <span id="d22HomeSummary" class="department-summary">No weeks entered</span>
+          <span class="open-label">Open department →</span>
+        </button>
+      </div>
+
+      <div class="home-actions">
+        <button id="exportButtonHome" class="secondary-button" type="button">Backup Data</button>
+        <label class="secondary-button file-button">
+          Restore Backup
+          <input id="importInputHome" type="file" accept=".json,application/json">
+        </label>
+      </div>
+    </section>
+
+    <section id="departmentView" class="view hidden">
+      <div class="department-heading">
+        <div>
+          <p id="departmentCode" class="eyebrow">D21</p>
+          <h2 id="departmentName">Lumber</h2>
+        </div>
+        <button id="addDataButton" class="primary-button" type="button">+ Enter Week</button>
+      </div>
+
+      <div id="summaryCards" class="summary-grid">
+        <article class="summary-card">
+          <span>Latest Sales</span>
+          <strong id="latestSales">—</strong>
+          <small id="latestWeek">No data</small>
+        </article>
+        <article class="summary-card">
+          <span>Latest vs Plan</span>
+          <strong id="latestVariance">—</strong>
+          <small id="latestVarianceDollars">No data</small>
+        </article>
+        <article class="summary-card">
+          <span>3-Week Avg Sales</span>
+          <strong id="threeWeekSales">—</strong>
+          <small>Begins after 3 entries</small>
+        </article>
+        <article class="summary-card">
+          <span>Total Sales Recorded</span>
+          <strong id="totalSales">—</strong>
+          <small id="weeksRecorded">0 weeks</small>
+        </article>
+      </div>
+
+      <article class="chart-card">
+        <div class="chart-header">
+          <div>
+            <p class="eyebrow">Weekly actuals</p>
+            <h3>Total Sales</h3>
+          </div>
+          <label class="compact-control">
+            Range
+            <select id="salesRange">
+              <option value="13">13 weeks</option>
+              <option value="26">26 weeks</option>
+              <option value="52">52 weeks</option>
+              <option value="all">All</option>
+            </select>
+          </label>
+        </div>
+        <div class="legend">
+          <span><i class="legend-dot actual"></i>Weekly Sales</span>
+          <span><i class="legend-line average"></i>3-Week Average</span>
+        </div>
+        <div id="salesEmpty" class="empty-chart">Enter a week to begin the chart.</div>
+        <div id="salesChartWrap" class="chart-scroll hidden">
+          <svg id="salesChart" class="chart" viewBox="0 0 900 370" role="img" aria-label="Weekly total sales line chart"></svg>
+        </div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-header">
+          <div>
+            <p class="eyebrow">Performance against plan</p>
+            <h3>Sales vs Plan</h3>
+          </div>
+          <div class="chart-controls">
+            <label class="compact-control">
+              Display
+              <select id="varianceMode">
+                <option value="percent">Percent</option>
+                <option value="dollars">Dollars</option>
+              </select>
+            </label>
+            <label class="compact-control">
+              Range
+              <select id="varianceRange">
+                <option value="13">13 weeks</option>
+                <option value="26">26 weeks</option>
+                <option value="52">52 weeks</option>
+                <option value="all">All</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="legend-dot variance"></i>Weekly vs Plan</span>
+          <span><i class="legend-line average"></i>3-Week Average</span>
+          <span><i class="legend-line zero"></i>Zero / Plan Line</span>
+        </div>
+        <div id="varianceEmpty" class="empty-chart">Enter sales and plan to begin the chart.</div>
+        <div id="varianceChartWrap" class="chart-scroll hidden">
+          <svg id="varianceChart" class="chart" viewBox="0 0 900 370" role="img" aria-label="Weekly sales versus plan line chart"></svg>
+        </div>
+      </article>
+
+      <article class="history-card">
+        <div class="history-header">
+          <div>
+            <p class="eyebrow">Entered records</p>
+            <h3>Weekly History</h3>
+          </div>
+          <div class="history-actions">
+            <button id="exportButton" class="small-button" type="button">Backup</button>
+            <label class="small-button file-button">
+              Restore
+              <input id="importInput" type="file" accept=".json,application/json">
+            </label>
+          </div>
+        </div>
+        <div id="historyEmpty" class="empty-history">No weekly records yet.</div>
+        <div id="historyTableWrap" class="table-wrap hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>Week</th>
+                <th>Sales</th>
+                <th>Plan</th>
+                <th>Vs Plan</th>
+                <th aria-label="Actions"></th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="dataDialog">
+    <form id="dataForm" method="dialog">
+      <div class="dialog-header">
+        <div>
+          <p id="dialogDepartment" class="eyebrow">D21 Lumber</p>
+          <h2 id="dialogTitle">Enter Weekly Data</h2>
+        </div>
+        <button id="closeDialogButton" class="icon-button" type="button" aria-label="Close">×</button>
+      </div>
+
+      <input id="recordId" type="hidden">
+
+      <label>
+        Week ending date
+        <input id="weekInput" type="date" required>
+      </label>
+
+      <label>
+        Actual sales
+        <div class="money-input"><span>$</span><input id="salesInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
+      </label>
+
+      <label>
+        Sales plan
+        <div class="money-input"><span>$</span><input id="planInput" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
+      </label>
+
+      <label>
+        Note <span class="optional">(optional)</span>
+        <textarea id="noteInput" rows="3" maxlength="240" placeholder="Example: weather impact, large contractor order, inventory issue"></textarea>
+      </label>
+
+      <div id="formPreview" class="form-preview">Enter sales and plan to see the variance.</div>
+
+      <div class="dialog-actions">
+        <button id="cancelDialogButton" class="secondary-button" type="button">Cancel</button>
+        <button class="primary-button" type="submit">Save Week</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
